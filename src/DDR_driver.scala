@@ -7,10 +7,10 @@ import common.axi._
 import common.ToZero
 import common.axi
 
-class DDR_DRIVER (ENABLE_AXI_CTRL		: Boolean=false,
-                  BOARD: String="u280",
+class DDR_DRIVER (ENABLE_AXI_CTRL		: Boolean=true,
+                  BOARD: String="u200",
                   CHANNEL			: Int=0,
-                  IP_CORE_NAME  : String="DDR4_mig_blackbox")
+                  IP_CORE_NAME  : String="ddr4_0")
   extends RawModule {
    val io = IO(new Bundle {
    
@@ -22,20 +22,21 @@ class DDR_DRIVER (ENABLE_AXI_CTRL		: Boolean=false,
     val ddrpin		= new DDRPin()   
     ///////////ddr0 user interface
 	  val user_clk  =Output(Clock())         
-    val user_rst        =Output(UInt(1.W))        
+    val user_rst        =Output(UInt(1.W))
+    val ddr4_reset_gate = Output(Bool())        
      
     ///////////     AXI interface
-    val axi         = Flipped(new AXI(34,512,4,0,8))
+    val axi         = Flipped(new AXI(64,512,4,0,8))
     val axi_ctrl         = if (ENABLE_AXI_CTRL) {Some(Flipped(new AXI(32,32,0,0,0)))} else None
   })
     def getTCL() = {
       val board_inf = (BOARD, CHANNEL) match {
-            case ("u280", 0) => "yes"
-            case ("u280", 1) => "yes"
+            case ("u200", 0) => "yes"
+            case ("u200", 1) => "yes"
             case default => require(false, "Invalid board and CHANNEL pair for DDR!")
         }
       val s1=f"\ncreate_ip -name ddr4 -vendor xilinx.com -library ip -version 2.2 -module_name ${IP_CORE_NAME}"
-      val s2=f"\nset_property -dict [list CONFIG.C0_DDR4_BOARD_INTERFACE {ddr4_sdram_c${CHANNEL}} CONFIG.C0.DDR4_TimePeriod {833} CONFIG.C0.DDR4_InputClockPeriod {9996} CONFIG.C0.DDR4_CLKOUT0_DIVIDE {5} CONFIG.C0.DDR4_MemoryType {RDIMMs} CONFIG.C0.DDR4_MemoryPart {MTA18ASF2G72PZ-2G3} CONFIG.C0.DDR4_DataWidth {72} CONFIG.C0.DDR4_DataMask {NONE} CONFIG.C0.DDR4_Ecc {true} CONFIG.C0.DDR4_AxiSelection {true} CONFIG.C0.DDR4_AUTO_AP_COL_A3 {false} CONFIG.C0.DDR4_CasLatency {17} CONFIG.C0.DDR4_CasWriteLatency {12} CONFIG.C0.DDR4_AxiDataWidth {512} CONFIG.C0.DDR4_AxiAddressWidth {34} CONFIG.C0.DDR4_Mem_Add_Map {ROW_COLUMN_BANK} CONFIG.ADDN_UI_CLKOUT1_FREQ_HZ {100} CONFIG.System_Clock {No_Buffer} CONFIG.C0.CKE_WIDTH {1} CONFIG.C0.CS_WIDTH {1} CONFIG.C0.ODT_WIDTH {1}] [get_ips ${IP_CORE_NAME}] "
+      val s2=f"\nset_property -dict [list CONFIG.C0_DDR4_BOARD_INTERFACE {Custom} CONFIG.C0.DDR4_TimePeriod {833} CONFIG.C0.DDR4_InputClockPeriod {3332} CONFIG.C0.DDR4_CLKOUT0_DIVIDE {5} CONFIG.C0.DDR4_MemoryType {RDIMMs} CONFIG.C0.DDR4_MemoryPart {MTA18ASF2G72PZ-2G3} CONFIG.C0.DDR4_DataWidth {72} CONFIG.C0.DDR4_DataMask {NONE} CONFIG.C0.DDR4_Ecc {true} CONFIG.C0.DDR4_AxiSelection {true} CONFIG.C0.DDR4_AUTO_AP_COL_A3 {false} CONFIG.C0.DDR4_CasLatency {17} CONFIG.C0.DDR4_CasWriteLatency {12} CONFIG.C0.DDR4_AxiDataWidth {512} CONFIG.C0.DDR4_AxiAddressWidth {34} CONFIG.C0.DDR4_Mem_Add_Map {ROW_COLUMN_BANK} CONFIG.ADDN_UI_CLKOUT1_FREQ_HZ {100} CONFIG.System_Clock {Differential} CONFIG.C0.CKE_WIDTH {1} CONFIG.C0.CS_WIDTH {1} CONFIG.C0.ODT_WIDTH {1} CONFIG.C0.AXI4_Interface {true}] [get_ips ${IP_CORE_NAME}] "
       println(s1+s2)
 	  }
     io.axi.r.bits.user <>DontCare
@@ -53,17 +54,20 @@ class DDR_DRIVER (ENABLE_AXI_CTRL		: Boolean=false,
     // ToZero(io.axi_ctrl.b.bits.user)
     // ToZero(io.axi_ctrl.r.bits.last)
     // ToZero(io.axi_ctrl.r.bits.user)
-    val ddr0Sys100M = IBUFDS(io.ddrpin.ddr0_sys_100M_p,io.ddrpin.ddr0_sys_100M_n)
+    // val ddr0Sys300M = IBUFDS(io.ddrpin.ddr0_sys_300M_p,io.ddrpin.ddr0_sys_300M_n)
     
-    val DDR0_sys_clk=BUFG(ddr0Sys100M)
+    // val DDR0_sys_clk=BUFG(ddr0Sys300M)
 
 
    
     val instDDR = Module(new DDR4_mig_blackbox(IP_CORE_NAME = IP_CORE_NAME))
     ////////////DDR interface
     instDDR.io.sys_rst                <>0.U
-    instDDR.io.c0_sys_clk_i           :=DDR0_sys_clk
+    // instDDR.io.c0_sys_clk_i           :=DDR0_sys_clk
+    instDDR.io.c0_sys_clk_p := io.ddrpin.ddr0_sys_300M_p
+    instDDR.io.c0_sys_clk_n := io.ddrpin.ddr0_sys_300M_n
     init_complete           :=instDDR.io.c0_init_calib_complete
+    io.ddr4_reset_gate := true.B
     io.ddrpin.act_n           :=instDDR.io.c0_ddr4_act_n
     io.ddrpin.adr             :=instDDR.io.c0_ddr4_adr
     io.ddrpin.ba              :=instDDR.io.c0_ddr4_ba
@@ -86,6 +90,10 @@ class DDR_DRIVER (ENABLE_AXI_CTRL		: Boolean=false,
     instDDR.io.dbg_clk                <> DontCare
     if(ENABLE_AXI_CTRL)
     {
+      val ctrl = io.axi_ctrl.get
+      //default value
+      io.axi_ctrl.get.b.bits := DontCare
+      io.axi_ctrl.get.r.bits := DontCare
       // AXI CTRL port
       instDDR.io.c0_ddr4_s_axi_ctrl_awvalid          :=io.axi_ctrl.get.aw.valid
       io.axi_ctrl.get.aw.ready                           :=instDDR.io.c0_ddr4_s_axi_ctrl_awready     

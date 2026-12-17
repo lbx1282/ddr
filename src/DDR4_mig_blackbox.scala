@@ -4,11 +4,13 @@ import chisel3._
 import chisel3.util._
 import chisel3.experimental.{DataMirror, requireIsChiselType,Analog}
 
-class DDR4_mig_blackbox(IP_CORE_NAME : String = "DDR4_mig_blackbox") extends BlackBox{
+class DDR4_mig_blackbox(IP_CORE_NAME : String = "ddr4_0") extends BlackBox{
       override val desiredName = IP_CORE_NAME
     val io = IO(new Bundle{
         val sys_rst                          =Input(UInt(1.W))
-        val c0_sys_clk_i                     =Input(Clock())     
+      //val c0_sys_clk_i                     =Input(Clock())
+        val c0_sys_clk_p                     = Input(Clock())
+        val c0_sys_clk_n                     = Input(Clock())     
         val c0_init_calib_complete           =Output(UInt(1.W))
         val c0_ddr4_act_n                    =Output(UInt(1.W))
         val c0_ddr4_adr                      =Output(UInt(17.W))

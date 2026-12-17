@@ -10,36 +10,34 @@ import common.ToZero
 import chisel3.experimental.{DataMirror, requireIsChiselType,Analog}
 import chisel3.experimental.{withClock, withReset, withClockAndReset}
 
-class DDRTOP extends RawModule {                  
+class DDRRandomReadTop extends RawModule {                 
     val ddr_pin     = IO(new DDRPin())
-    val sysClk =  IBUFDS(ddr_pin.ddr0_sys_100M_p,ddr_pin.ddr0_sys_100M_n)
-    val myclk=BUFG(sysClk)
-    val ilaclock=BUFG(myclk)
+
     val DDR0 = Module(new DDR_DRIVER(ENABLE_AXI_CTRL		=false))
     DDR0.getTCL();
     //val testFSM = withClockAndReset(sysClk, false.B){Module(new(ddrFSM))}
-    val rst=Wire(UInt(1.W))
+    val rst=Wire(Bool())
     val clk=Wire(Clock())
 
     /*			DDR0 INTERFACE		*/
-    val axi         = Wire(Flipped(new AXI(34,512,4,0,8)) )
-    axi.init();
+    val axi         = Wire(Flipped(new AXI(64,512,4,0,8)) )
+    // axi.init();
     //val axi_ctrl    = Wire(Flipped(new AXI(32,32,0,0,0)))
     //axi_ctrl.init();
     /// axi init
-    ToZero(axi.aw.bits)
-    ToZero(axi.w.bits)
-    ToZero(axi.ar.bits)
-    ToZero(axi.r.bits)
-    ToZero(axi.b.bits)
+    // ToZero(axi.aw.bits)
+    // ToZero(axi.w.bits)
+    // ToZero(axi.ar.bits)
+    // ToZero(axi.r.bits)
+    // ToZero(axi.b.bits)
     DDR0.io.ddrpin<>ddr_pin
     clk:=DDR0.io.user_clk
-    rst:=DDR0.io.user_rst
+    rst:=DDR0.io.user_rst.asBool
     axi<>DDR0.io.axi
     val add_array=Wire(Vec(1024, UInt(34.W)))//((scala.util.Random.nextInt(256)).U(34.W))))
     for(i<-0 until 1024)
     {
-        add_array(i):=(scala.util.Random.nextInt(1000000)).U(34.W)
+        add_array(i):=(scala.util.Random.nextInt(1000000)*64).U(34.W)
     }
 ///////////////////////
     var enable=Wire(Bool())
@@ -104,9 +102,9 @@ class DDRTOP extends RawModule {
           timestart:=0.U
           //// ar info
         
-          axi.ar.bits.addr:=(512.U)*add_array(cycle_count%1024.U)//read_ad//(64.U)*cycle_count
+          axi.ar.bits.addr :=add_array(cycle_count(9,0))//(64.U)*cycle_count
           //read_ad:=64.U
-          axi.ar.bits.len:=datasize-1.U
+          axi.ar.bits.len:=0.U
           axi.ar.bits.size:=6.U
           axi.ar.bits.burst:=1.U
           axi.ar.bits.id:=cycle_count

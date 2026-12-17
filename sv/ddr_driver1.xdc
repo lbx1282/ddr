@@ -1,6 +1,6 @@
-set_property PACKAGE_PIN BH6 [get_ports ddr_pin_ddr1_sys_100M_p]
-set_property PACKAGE_PIN BJ6 [get_ports ddr_pin_ddr1_sys_100M_n]
-set_property IOSTANDARD  DIFF_SSTL12 [get_ports ddr_pin_ddr1_sys_100M_p]
-set_property IOSTANDARD  DIFF_SSTL12 [get_ports ddr_pin_ddr1_sys_100M_n]
+set_property PACKAGE_PIN AW20 [get_ports ddr1_sys_300M_p]
+set_property PACKAGE_PIN AW19 [get_ports ddr1_sys_300M_n]
+set_property IOSTANDARD  DIFF_SSTL12 [get_ports ddr1_sys_300M_p]
+set_property IOSTANDARD  DIFF_SSTL12 [get_ports ddr1_sys_300M_n]
 
-create_clock -name ddr1_sys_clock -period 10 [get_ports ddr_pin_ddr1_sys_100M_p]
+create_clock -name ddr1_sys_clock -period 3.33 [get_ports ddr1_sys_300M_p]
