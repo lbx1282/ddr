@@ -14,7 +14,7 @@
 | 07 | 3FF | CA00/E000 | 14.12/15.66 |
 | 0F | 3FF | E400/E000 | 15.94/15.66 |
 
-[src/example/test/image.png]
+[src/example/test/image.png](src/example/test/image.png)
 
 #DDR4写延迟：
 
