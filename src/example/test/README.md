@@ -14,7 +14,7 @@
 | 07 | 3FF | CA00/E000 | 14.12/15.66 |
 | 0F | 3FF | E400/E000 | 15.94/15.66 |
 
-[src/example/test/image.png](src/example/test/image.png)
+![DDR4 写测试](image.png)
 
 #DDR4写延迟：
 
@@ -50,7 +50,7 @@ read_cycles_total = 0x25 表示最近完成的一笔 8-beat 读 burst 延迟是 
 | throughput (GB/s) | 4.46/5.10 | 9.86/8.62 | 11.95/12.93 | 16.43/14.63 | 15.56/15.43 | 15.45/15.57 | 17.18/15.56 | 15.56/17.74 |
 
 结果：
-[src/example/test/ddr4_read_throughput_vs_datasize_trimmed_left.png]
+![DDR4 读吞吐](ddr4_read_throughput_vs_datasize_trimmed_left.png)
 
 datasize从0-3吞吐量上升明显，03以后进入相对稳定区，06附近达最高吞吐17GB/s左右，07时最高17.74GB/s
 avg_latency：整个burst=beat*64=(datasize+1)*64B，在300MHz的时钟下的AXI事务完成延迟
