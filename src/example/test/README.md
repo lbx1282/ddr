@@ -1,18 +1,44 @@
 # test result
 
-### seq write: **17.18GB/S**
+#DDR4写速率：
 
-### seq read: **18.10 GB/S**
+| datasize | write_cycles | write_bytes | speed GB/s |
+| --- | --- | --- | --- |
+| 00 | 3FF | CE00/DAC0 | 14.40/15.29 |
+| 01 | 3FF | C280/C800 | 13.60/13.98 |
+| 02 | 3FF | C240/CC00 | 13.58/14.26 |
+| 03 | 3FF | D800/E300 | 15.10/15.87 |
+| 04 | 3FF | C580/E380 | 13.80/15.90 |
+| 05 | 3FF | DF80/E280 | 15.63/15.84 |
+| 06 | 3FF | E000/CCC0 | 15.66/14.32 |
+| 07 | 3FF | CA00/E000 | 14.12/15.66 |
+| 0F | 3FF | E400/E000 | 15.94/15.66 |
 
-### random read
 
-![1](randomread1.png)
-![2](./randomread2.png)
 
-### random write
+#DDR4写延迟：
 
-![3](./randomwrite1.png)
-![4](./randomwrite2.png)
+datasize=03
+
+avg_latency=write_latency_total/b_trans_count*3.33  ns
+
+| datasize | 00 | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 0F |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| write_latency_total（cycles） | 1013 | 1024 | 1022 | 1026 | 1022 | 1029 | 1023 | 1022 | 1029 |
+| b_trans_count | 897 | 389 | 259 | 225 | 179 | 151 | 128 | 112 | 57 |
+| avg_latency (ns) | 3.76 | 8.77 | 13.14 | 15.18 | 19.01 | 22.69 | 26.61 | 30.39 | 60.12 |
+
+datasize=03
+
+1020/227=4.49     14.96ns       1025/219=4.68    15.59ns
+
+datasize=02     1022/259=3.95      1008/309=3.26  取不同测试相差2~3ns
+
+datasize=01       1023/400=2.56    8.52ns  1024/389=2.63   8.77ns
+
+注：DDR SeqwriteTop计算的延迟是 aw→w→b，而读延迟是ar→rlsat 对应完整burst事务完成时间
+
+
 
 ### read latency
 22-32 clock cycle
